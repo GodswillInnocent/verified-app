@@ -250,7 +250,6 @@ verifyButton?.addEventListener("click", () => {
 });
 
 
-
   // RESEND COUNTDOWN
   let remainingSeconds = 59;
   let countdownTimer;

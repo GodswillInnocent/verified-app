@@ -1,4 +1,7 @@
-import {renderCreateAccount,setupCreateAccount
+
+import {
+  renderCreateAccount,
+  setupCreateAccount
 } from "./components/create-account.js";
 
 import {
@@ -11,16 +14,46 @@ import {
   setupVerifyAccount
 } from "./components/verify-account.js";
 
+import {
+  renderLogin,
+  setupLogin
+} from "./components/login.js";
+
+import {
+  renderForgotPassword,
+  setupForgotPassword
+} from "./components/forgot-password.js";
+
+import {
+  renderResetCode,
+  setupResetCode
+} from "./components/reset-code.js";
+
+import {
+  renderCreateNewPassword,
+  setupCreateNewPassword
+} from "./components/create-new-password.js";
+
+import {
+  renderPasswordResetSuccess,
+  setupPasswordResetSuccess
+} from "./components/password-reset-success.js";
+
+import {
+  renderLogoutConfirmation,
+  setupLogoutConfirmation
+} from "./components/logout-confirmation.js";
+
 import "./style.css";
 
-
 import { verifiedBrand } from "./components/verified-brand.js";
+
 import {
-  renderOnboarding,
   setupOnboarding
 } from "./components/onboarding.js";
 
 const app = document.getElementById("app");
+
 
 // DISPLAY LANDING PAGE
 function showLanding() {
@@ -45,10 +78,12 @@ function showLanding() {
     });
 }
 
+
 // DISPLAY ONBOARDING
 function showOnboarding(slideIndex = 0) {
   setupOnboarding(showLanding, slideIndex);
 }
+
 
 // DISPLAY CREATE ACCOUNT PAGE
 function showCreateAccount() {
@@ -64,6 +99,7 @@ function showCreateAccount() {
   });
 }
 
+
 // DISPLAY VERIFY ACCOUNT PAGE
 function showVerifyAccount() {
   app.innerHTML = renderVerifyAccount();
@@ -78,31 +114,196 @@ function showVerifyAccount() {
   });
 }
 
+
 // DISPLAY LOGIN PAGE
 function showLogin() {
-  app.innerHTML = `
-    <main class="min-h-dvh bg-[#171F58]
-                 flex items-center justify-center
-                 text-white">
-      <h1 class="text-2xl font-bold">Login</h1>
-    </main>
-  `;
+  app.innerHTML = renderLogin();
+
+  setupLogin(
+    // BACK BUTTON
+    () => {
+      history.back();
+    },
+
+    // SIGN UP BUTTON
+    () => {
+      history.pushState(
+        { page: "create-account" },
+        ""
+      );
+
+      showCreateAccount();
+    },
+
+    // FORGOT PASSWORD
+    () => {
+      history.pushState(
+        { page: "forgot-password" },
+        ""
+      );
+
+      showForgotPassword();
+    },
+
+    // LOGIN SUBMISSION
+    (email, password) => {
+      alert(
+        "Login authentication will be connected later."
+      );
+    }
+  );
 }
+
+
+// DISPLAY FORGOT PASSWORD PAGE
+function showForgotPassword() {
+  app.innerHTML = renderForgotPassword();
+
+  setupForgotPassword(
+    // BACK TO LOGIN
+    () => {
+      history.back();
+    },
+
+    // SUBMIT EMAIL
+    (email) => {
+      history.pushState(
+        {
+          page: "reset-code",
+          email: email
+        },
+        ""
+      );
+
+      showResetCode();
+    }
+  );
+}
+
+
+// DISPLAY PASSWORD RESET CODE PAGE
+function showResetCode() {
+  app.innerHTML = renderResetCode();
+
+  setupResetCode(
+    // BACK TO FORGOT PASSWORD
+    () => {
+      history.back();
+    },
+
+    // VERIFY RESET CODE
+    (code) => {
+      history.pushState(
+        {
+          page: "create-new-password",
+          resetCode: code
+        },
+        ""
+      );
+
+      showCreateNewPassword();
+    }
+  );
+}
+
+
+// DISPLAY CREATE NEW PASSWORD PAGE
+function showCreateNewPassword() {
+  app.innerHTML = renderCreateNewPassword();
+
+  setupCreateNewPassword(
+    // RESET PASSWORD
+    (newPassword) => {
+      history.pushState(
+        { page: "password-reset-success" },
+        ""
+      );
+
+      showPasswordResetSuccess();
+    }
+  );
+}
+
+
+// DISPLAY PASSWORD RESET SUCCESS PAGE
+function showPasswordResetSuccess() {
+  app.innerHTML = renderPasswordResetSuccess();
+
+  setupPasswordResetSuccess(
+    // BACK BUTTON
+    () => {
+      history.back();
+    },
+
+    // LOGIN BUTTON
+    () => {
+      history.pushState(
+        { page: "login" },
+        ""
+      );
+
+      showLogin();
+    },
+
+    // CONTINUE BUTTON
+    () => {
+      history.pushState(
+        { page: "login" },
+        ""
+      );
+
+      showLogin();
+    }
+  );
+}
+
 
 // DISPLAY ACCOUNT SUCCESS PAGE
 function showAccountSuccess() {
   app.innerHTML = renderAccountSuccess();
 
   setupAccountSuccess(
-    () => history.back(),
-
+    // BACK BUTTON
     () => {
-      history.pushState({ page: "login" }, "");
+      history.back();
+    },
+
+    // LOGIN BUTTON
+    () => {
+      history.pushState(
+        { page: "login" },
+        ""
+      );
+
       showLogin();
     },
 
+    // CONTINUE BUTTON
     () => {
       alert("Your next page will be connected here.");
+    }
+  );
+}
+
+
+// DISPLAY LOGOUT CONFIRMATION PAGE
+function showLogoutConfirmation() {
+  app.innerHTML = renderLogoutConfirmation();
+
+  setupLogoutConfirmation(
+    // YES: LOG OUT
+    () => {
+      history.replaceState(
+        { page: "landing" },
+        ""
+      );
+
+      showLanding();
+    },
+
+    // NO: CANCEL LOGOUT
+    () => {
+      history.back();
     }
   );
 }
@@ -123,6 +324,21 @@ window.addEventListener("popstate", (event) => {
 
   } else if (page === "account-success") {
     showAccountSuccess();
+
+  } else if (page === "forgot-password") {
+    showForgotPassword();
+
+  } else if (page === "reset-code") {
+    showResetCode();
+
+  } else if (page === "create-new-password") {
+    showCreateNewPassword();
+
+  } else if (page === "password-reset-success") {
+    showPasswordResetSuccess();
+
+  } else if (page === "logout-confirmation") {
+    showLogoutConfirmation();
 
   } else if (page === "login") {
     showLogin();
